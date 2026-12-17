@@ -2,6 +2,7 @@
 
 **Cours :** MARO-200 — Research Project on Algorithms for Data Science  
 **Université :** Université de Mons (UMons)  
+**Encadrants :** Prof. Nicolas Gillis & Prof. Arnaud Vandaele  
 **Data Challenge :** [Chimiométrie 2027](https://chemom2027.sciencesconf.org/resource/page/id/16) (Société Française de Statistique — SFDS)  
 **Auteurs :** Abdelouahad ALLA & Marcos FUNEZ FAMOSO  
 
@@ -9,76 +10,55 @@
 
 ## 📌 Objectif du Défi
 
-Prédire la variété de pois parmi **7 catégories** (*Altarus, Atoll, Avatar, Greenway, Kameleon, Orchestra, Tiberius*) à partir de données multimodales :
-- **Spectres proche infrarouge (NIR)** : 512 longueurs d'onde (884.25 – 1709.70 nm)
-- **Mesures morphologiques** : longueur, largeur, épaisseur, volume
-- **Composantes couleur** : CIELAB ($L, a^*, b^*$)
+Classifier individuellement des graines de pois secs parmi **7 variétés** (*Altarus, Atoll, Avatar, Greenway, Kameleon, Orchestra, Tiberius*) à partir de données multimodales :
+- **Spectres proche infrarouge (NIR)** : 512 longueurs d'onde ($884.25$ – $1709.70$ nm)
+- **Mesures morphologiques** : volume, longueur, largeur, épaisseur
+- **Composantes couleur** : CIELAB ($L^*, a^*, b^*$)
 
-- **Jeu d'entraînement (Calibration)** : 1 750 pois étiquetés (250 par variété, parfaitement équilibrés).
-- **Jeu de test (Prédiction)** : 700 pois anonymes à classifier.
-- **Métrique d'évaluation officielle** : **Taux de bonne classification** (Accuracy, %).
-
----
-
-## 📊 Résultats & Performances (Validation Croisée Stratifiée 5-Fold)
-
-| Modèle & Configuration | Modalités | Prétraitements & Fusion | Accuracy CV (5-Fold) | Écart-type ($\pm$) |
-| :--- | :--- | :--- | :---: | :---: |
-| **Ensemble Soft-Voting (Modèle Soumis)** | **Toutes** | **Block Scaling + Soft-Voting (SVM RBF + Lin + ExtraTrees)** | **88.69 %** | **$\pm$ 1.06 %** |
-| SVM RBF Optimisé ($C=50, \gamma=0.05$) | Toutes | SNV + Savitzky-Golay 1d + Frobenius Block Scaling | **88.40 %** | $\pm$ 1.15 % |
-| SVM RBF ($C=10, \gamma=\text{scale}$) | Toutes | SNV + Savitzky-Golay 1d + Frobenius Block Scaling | **86.11 %** | $\pm$ 1.73 % |
-| SVM Linéaire ($C=1$) | Toutes | SNV + Savitzky-Golay 1d + Frobenius Block Scaling | **85.31 %** | $\pm$ 0.29 % |
-| SO-PLS (22 LV NIR + 5 LV Phys) | Toutes | Sequential & Orthogonalized PLS | **81.26 %** | $\pm$ 1.95 % |
-| *Baseline Marcos (Holdout 20%)* | *Toutes* | *StandardScaler global (sans chimiométrie)* | *78.86 %* | — |
-| *Baseline Marcos (5-Fold CV)* | *Toutes* | *StandardScaler global (sans chimiométrie)* | *77.94 %* | $\pm$ 1.22 % |
-| PLS-DA (20 Latent Variables) | NIR seul | SNV + Savitzky-Golay 1ère dérivée | **76.74 %** | $\pm$ 2.10 % |
-| Random Forest (300 arbres) | NIR seul | SNV + Savitzky-Golay 1ère dérivée | 71.60 % | $\pm$ 2.60 % |
-| SVM RBF | Morpho + Couleur | StandardScaler | 52.74 % | $\pm$ 3.44 % |
-| SVM RBF | Couleur seule | StandardScaler ($a^*$ discrimine Atoll & Greenway) | 49.43 % | $\pm$ 1.90 % |
-| SVM Linéaire | NIR brut seul | Aucun (Spectres bruts) | 31.60 % | $\pm$ 1.50 % |
+- **Jeu de calibration :** 1 750 pois étiquetés (250 par variété).
+- **Jeu de test :** 700 pois non étiquetés (`VAL_001` à `VAL_700`).
+- **Protocole commun d'évaluation :** Validation croisée stratifiée 5-fold répétée **20 fois** (100 splits train/test, zéro fuite de données), moyenne $\pm$ écart-type sur les 20 répétitions.
 
 ---
 
-## 📈 Visualisations des Résultats
+## 📊 Résultats Principaux ($20 \times 5$-Fold Stratified CV, 100 Splits)
 
-### Profils Spectres NIR (Bruts vs Moyens par Variété)
-![Spectres NIR](figures/fig1_nir_raw_spectra.png)
-
-### Matrice de Confusion du Modèle Optimal (88.69 % d'Accuracy)
-![Matrice de Confusion](figures/fig9_confusion_matrix_optimal.png)
+| Pipeline / Modèle | Prétraitement & Fusion | Accuracy ($20\times 5$-fold) | Écart-type ($\pm$) |
+| :--- | :--- | :---: | :---: |
+| **SVM RBF Adapté (Final)** | **SNV + SG 2nde dériv. ($w=11$) + sans `thickness` + poids $(3, 1, 0.5)$** | **94.09 %** | **$\pm$ 0.32 %** |
+| **Nested CV stricte ($5 \times 3$)** | **Tuning interne ($w, C, \gamma$, poids) — zéro biais** | **93.71 %** | **$\pm$ 1.56 %** |
+| SVM RBF (NIR + Couleur) | SNV + SG 2nde dériv. ($w=11$) + poids $(1, 1, 0)$ | 93.53 % | $\pm$ 0.30 % |
+| SVM RBF (sans `thickness`) | SNV + SG 2nde dériv. ($w=11$) + blocs égaux | 92.97 % | $\pm$ 0.42 % |
+| SVM RBF (SG 2nde dérivée) | SNV + SG 2nde dériv. ($w=15$) + blocs égaux | 92.74 % | $\pm$ 0.41 % |
+| SVM RBF (SG 1ère dérivée) | SNV + SG 1ère dériv. ($w=15$) + blocs égaux | 88.04 % | $\pm$ 0.44 % |
+| SVM Linéaire (Block-Scaled) | SNV + SG 1ère dériv. ($w=15$) + blocs égaux | 85.31 % | $\pm$ 0.26 % |
+| PLS-DA (NIR seul, 20 LVs) | SNV + SG 2nde dériv. ($w=15$) | 82.27 % | $\pm$ 0.46 % |
+| **Baseline Concaténation Brute** | **NIR brut + Morpho + Couleur (SVM Linéaire $C=1$)** | **78.27 %** | **$\pm$ 0.50 %** |
+| SVM RBF (Morpho + Couleur) | StandardScaler (sans NIR) | 53.19 % | $\pm$ 0.56 % |
 
 ---
 
-## 📁 Structure du Dépôt
+## 📁 Structure du Projet
 
 ```
 projet_chimiometrie_2027/
-│
-├── data/
-│   ├── Calibration_set_challenge.xlsx   # 1 750 pois étiquetés (train)
-│   ├── Prediction_set_challenge.xlsx    # 700 pois non étiquetés (test)
-│   └── My_contribution.xlsx             # Fichier de soumission complété avec les 700 prédictions
-│
-├── figures/                             # Figures scientifiques & résultats
-│   ├── fig1_nir_raw_spectra.png
-│   ├── fig2_morphology_distributions.png
-│   ├── fig3_color_distributions.png
-│   ├── fig4_batch_distribution.png
-│   ├── fig5_pca_nir.png
-│   ├── fig6_pca_morpho_color.png
-│   ├── fig7_correlation_matrix.png
-│   ├── fig9_confusion_matrix_optimal.png
-│   └── benchmark_results.csv
-│
-├── src/                                 # Code source Python modulaire
-│   ├── preprocessing.py                 # SNV, Savitzky-Golay, Block Scaling, nettoyage
-│   ├── eda.py                           # Analyse exploratoire et génération des figures
-│   ├── models.py                        # Benchmark complet (SVM, PLS-DA, RF, fusion)
-│   ├── optimize_and_predict.py          # Tuning fin et génération des prédictions finales
-│   └── sopls.py                         # Algorithme multivoie SO-PLS
-│
+├── main.py                              # Exécution complète du pipeline adapté -> data/My_contribution.xlsx
 ├── requirements.txt                     # Dépendances Python
-└── README.md
+├── data/
+│   ├── Calibration_set_challenge.xlsx   # 1 750 pois étiquetés (calibration)
+│   ├── Prediction_set_challenge.xlsx    # 700 pois non étiquetés (test)
+│   └── My_contribution.xlsx             # 700 prédictions finales
+├── figures/                             # Figures haute résolution (compatibles impression N&B)
+└── src/
+    ├── preprocessing.py                 # SNV, Savitzky-Golay, Frobenius Block Scaling, extraction
+    ├── eval_common_protocol.py          # Protocole officiel 20 x 5-fold Stratified CV (100 splits)
+    ├── december_nested_cv.py            # Validation croisée imbriquée stricte (5 x 3 Nested CV)
+    ├── optimize_december.py             # Étude fenêtre SG 2nde dérivée, poids des blocs & matrice fig14
+    ├── january_vip_sopls.py             # Expériences SO-PLS, sélection spectrale VIP & ensemble hybride
+    ├── regenerate_print_figures.py      # Génération des figures haute lisibilité (Fig. 1, 2, 3)
+    ├── generate_fig13.py                # Analyse ANOVA & colinéarité des 7 variables physiques
+    ├── sopls.py                         # Implémentation SO-PLS (Sequential & Orthogonalized PLS)
+    └── eda.py / models.py               # Scripts initiaux d'exploration et benchmarks
 ```
 
 ---
@@ -86,26 +66,22 @@ projet_chimiometrie_2027/
 ## ⚙️ Installation & Reproduction
 
 ```bash
-# 1. Cloner le dépôt
-git clone https://github.com/abdelou/Projet-Chimiom-trie-2027.git
-cd Projet-Chimiom-trie-2027
-
-# 2. Créer l'environnement virtuel et installer les dépendances
+# 1. Créer l'environnement virtuel et installer les dépendances
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 
-# 3. Lancer l'analyse exploratoire et générer les graphiques
-python src/eda.py
+# 2. Exécuter le pipeline principal et régénérer data/My_contribution.xlsx
+python main.py
 
-# 4. Lancer le benchmark comparatif
-python src/models.py
+# 3. Reproduire le protocole commun officiel (20 répétitions x 5-fold CV = 100 splits)
+python src/eval_common_protocol.py
 
-# 5. Optimiser et générer les prédictions finales dans My_contribution.xlsx
-python src/optimize_and_predict.py
+# 4. Reproduire la validation croisée imbriquée stricte (Nested CV 5 x 3)
+python src/december_nested_cv.py
 
-# 6. Exécuter le modèle multivoie SO-PLS
-python src/sopls.py
+# 5. Régénérer les figures haute lisibilité (Fig. 1, 2, 3)
+python src/regenerate_print_figures.py
 ```
 
 ---
@@ -114,4 +90,4 @@ python src/sopls.py
 
 - **Abdelouahad ALLA** (`abdelouahad.alla@student.umons.ac.be`)
 - **Marcos FUNEZ FAMOSO** (`Marcos.FUNEZFAMOSO@student.umons.ac.be`)  
-*Université de Mons (UMons)*
+*Université de Mons (UMons) — MARO-200*

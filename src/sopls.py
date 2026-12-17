@@ -49,7 +49,7 @@ class SOPLSClassifier(BaseEstimator, ClassifierMixin):
         
     def fit(self, X_blocks, y):
         """
-        X_blocks : tuple (X1, X2)
+        X_blocks : tuple (X1, X2)d
         y : array 1D des classes
         """
         X1, X2 = X_blocks
