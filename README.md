@@ -25,8 +25,10 @@ Classifier individuellement des graines de pois secs parmi **7 variétés** (*Al
 
 | Pipeline / Modèle | Prétraitement & Fusion | Accuracy ($20\times 5$-fold) | Écart-type ($\pm$) |
 | :--- | :--- | :---: | :---: |
-| **SVM RBF Adapté (Final)** | **SNV + SG 2nde dériv. ($w=11$) + sans `thickness` + poids $(3, 1, 0.5)$** | **94.09 %** | **$\pm$ 0.32 %** |
-| **Nested CV stricte ($5 \times 3$)** | **Tuning interne ($w, C, \gamma$, poids) — zéro biais** | **93.71 %** | **$\pm$ 1.56 %** |
+| **SVM RBF + 6 Descripteurs RGB (Final)** | **SNV + SG 2nde dériv. ($w=11$) + sans `thickness` + RGB (Forme, $L^*$, GLCM)** | **94.48 %** | **$\pm$ 0.22 %** |
+| **Nested CV stricte + RGB ($5 \times 3$)** | **Tuning interne ($w, C, \gamma$, poids + $w_{\mathrm{RGB}}$ optionnel)** | **93.94 %** | **$\pm$ 1.45 %** |
+| SVM RBF Adapté (sans RGB) | SNV + SG 2nde dériv. ($w=11$) + sans `thickness` + poids $(3, 1, 0.5)$ | 94.09 % | $\pm$ 0.32 % |
+| Nested CV stricte sans RGB ($5 \times 3$) | Tuning interne ($w, C, \gamma$, poids) — zéro biais | 93.71 % | $\pm$ 1.56 % |
 | SVM RBF (NIR + Couleur) | SNV + SG 2nde dériv. ($w=11$) + poids $(1, 1, 0)$ | 93.53 % | $\pm$ 0.30 % |
 | SVM RBF (sans `thickness`) | SNV + SG 2nde dériv. ($w=11$) + blocs égaux | 92.97 % | $\pm$ 0.42 % |
 | SVM RBF (SG 2nde dérivée) | SNV + SG 2nde dériv. ($w=15$) + blocs égaux | 92.74 % | $\pm$ 0.41 % |
@@ -53,6 +55,7 @@ projet_chimiometrie_2027/
     ├── preprocessing.py                 # SNV, Savitzky-Golay, Frobenius Block Scaling, extraction
     ├── eval_common_protocol.py          # Protocole officiel 20 x 5-fold Stratified CV (100 splits)
     ├── december_nested_cv.py            # Validation croisée imbriquée stricte (5 x 3 Nested CV)
+    ├── chimiometrie_2027_final.py       # Pipeline combiné SVM + 6 descripteurs RGB classiques (Otsu + GLCM)
     ├── optimize_december.py             # Étude fenêtre SG 2nde dérivée, poids des blocs & matrice fig14
     ├── january_vip_sopls.py             # Expériences SO-PLS, sélection spectrale VIP & ensemble hybride
     ├── regenerate_print_figures.py      # Génération des figures haute lisibilité (Fig. 1, 2, 3)
